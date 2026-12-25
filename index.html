@@ -416,7 +416,7 @@ function start() {
     field.style.background = night ? 'var(--ink)' : 'var(--hot)';
     dots.uniforms.hot.value.copy(HOT).lerp(WHITE, night ? 0 : g); dots.uniforms.base.value.copy(BLACK).lerp(WHITE, night ? g : 0);
     words.forEach((w, n) => { const at = n === 0 ? 0 : n === 5 ? LAST : first[n - 1] + 1.5, d = now - at, reach = n === 0 || n === 5 ? 0.4 : 1.6; w.style.opacity = 1 - ease(reach, reach + 0.4, Math.abs(d)); w.style.transform = `translate3d(${(-d * 7 * (n % 2 ? -1 : 1)).toFixed(2)}vw,${(-d * 3).toFixed(2)}vh,0)`; });
-    copy.forEach((c, n) => { c.style.opacity = still ? 1 : 1 - ease(small ? 0.24 : 0.36, small ? 0.4 : 0.54, Math.abs(goal - n)); });
+    copy.forEach((c, n) => { c.style.opacity = still ? 1 : 1 - ease(small ? 0.24 : 0.36, small ? 0.4 : 0.54, Math.abs(goal - n)); if (Math.abs(goal - n) < 1) c.style.clipPath = `inset(${Math.max(-20, bar.offsetHeight - c.getBoundingClientRect().top)}px -20px -20px)`; }); // copy stops at the menu instead of sliding under it
 
     const dim = lerp(A.solid, B.solid, e); // 1: machine in front, 0: far behind the points
     one.copy(ghost(A, GHOST)).lerp(two.copy(ghost(B, GHOST)), e);
