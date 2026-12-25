@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23ff4d00' stroke-width='4'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaysheel Bhatt, software engineer</title>
+<meta name="claude:search" content="A scroll-driven 3D portfolio of a software engineer. A white, orange and black machine on one long shaft comes apart as you scroll, with parts passing in front of and behind the text; each part lights up, breaks into points and rebuilds as a project: a face scanner, a website auditor, a spoken alarm and a chat summariser.">
+<meta name="description" content="Jaysheel Bhatt is a software engineer. Four projects in 3D scanning, web, Android and AI, taken apart one at a time.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--paper:#fff;--ink:#111;--soft:#55524d;--hot:#ff4d00;--deep:#b83200;--face:'Familjen Grotesk',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip;scroll-behavior:smooth}
+body{margin:0;overflow-x:clip;background:var(--paper);color:var(--ink);font:18px/1.5 var(--face)}
+h1,h2,h3,p,ol{margin:0}
+a{color:inherit;text-underline-offset:4px}a:hover{color:var(--deep)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+::selection{background:var(--hot);color:var(--ink)}
+/* four layers of depth: colour and word, machine, copy, near parts */
+#field,#words,#stage,#near{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#field{background:var(--hot);clip-path:circle(0)}
+#words{overflow:clip}
+#words b{position:absolute;inset:0;display:grid;place-items:center;font-size:38vw;line-height:1;letter-spacing:-.06em;color:rgb(17 17 17/.07);opacity:0}
+#stage{z-index:1}#near{z-index:3;filter:blur(2.5px)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:fixed;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:14px max(24px,calc(50vw - 620px))}
+.name{font-size:19px;font-weight:700;white-space:nowrap;text-decoration:none;padding:8px 0}
+.bar nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.bar nav a{flex:none;padding:10px 12px;text-decoration:none;white-space:nowrap;font-size:16px}
+.bar nav a[aria-current]{background:var(--ink);color:var(--paper);font-weight:700}
+@media (prefers-reduced-motion:reduce){.bar{background:var(--paper)}#near{display:none}}
+</style>
+<header class="bar">
+  <a class="name" href="#top">Jaysheel Bhatt</a>
+  <nav aria-label="Main"><a href="#top">Home</a><a href="#edebo">Edebo</a><a href="#inboundr">Inboundr</a><a href="#word-alarm">Word Alarm</a><a href="#contextcapsule">ContextCapsule</a><a href="#contact">Contact</a></nav>
+</header>
+<div id="field" aria-hidden="true"></div>
+<div id="words" aria-hidden="true"><b>Build</b><b>Scan</b><b>Audit</b><b>Wake</b><b>Pack</b><b>Build</b></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<style>
+main{position:relative;z-index:2;pointer-events:none}
+.step{min-height:140svh;display:flex;align-items:center;padding:90px max(24px,calc(50vw - 620px))}
+.step>div{width:min(430px,38vw);pointer-events:auto;display:grid;gap:18px}
+h1{font-size:clamp(46px,6.6vw,92px);line-height:.94;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+h2{overflow-wrap:break-word;font-size:clamp(46px,5.8vw,80px);line-height:.94;letter-spacing:-.035em;font-weight:700}
+h3{font-size:clamp(28px,2.9vw,38px);line-height:1.08;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+.role{font-size:clamp(24px,2.6vw,34px);font-weight:500;line-height:1.1}.note{font-size:14px;color:var(--soft)}
+.lead{font-size:21px;line-height:1.42;text-wrap:pretty}
+.flip.step,.flip .step{justify-content:flex-end}.hero{min-height:100svh}.step.move{min-height:105svh}.hero>div{width:min(520px,44vw)}
+.path{padding:0;list-style:none;counter-reset:n;display:grid}
+.path li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;padding:10px 0;border-top:1px solid var(--ink);line-height:1.38}
+.path li::before{content:counter(n);font-weight:700;color:var(--deep)}
+.with{color:var(--soft)}.with b{color:var(--ink)}
+.go{justify-self:start;background:var(--ink);color:var(--paper);padding:14px 22px;text-decoration:none;font-weight:700}
+.go:hover{background:var(--paper);color:var(--ink);outline:2px solid var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+@media (max-width:760px){
+  .bar{display:block;padding:10px 16px 0}.name{display:block;padding:4px 0}.bar nav{margin-inline:-12px}.bar nav a{font-size:15px;padding:12px}
+  .step,.hero{min-height:135svh;align-items:flex-end;padding:0 0 25svh}
+  .step>div,.hero>div{width:100%;padding:20px;gap:12px}#words b{font-size:54vw;place-items:start center;padding-top:16svh}
+  body{font-size:16px}.lead{font-size:18px}.path li{padding:7px 0}
+}
+</style>
+<main>
+  <section class="step hero" id="top"><div>
+    <h1>Jaysheel Bhatt</h1>
+    <p class="role">Software engineer</p>
+    <p class="lead">I build software that has to cope with real life: faces that move, websites that break, people who are half asleep.</p>
+    <p class="links"><a class="go" href="#edebo">See my work</a><a href="https://github.com/J4ysh33l">GitHub</a><a href="mailto:jaysheelbhat@gmail.com">Email me</a></p>
+  </div></section>
+
+  <article class="flip">
+    <section class="step" id="edebo"><div>
+      <h2>Edebo</h2>
+      <p class="lead">3D face scans from a phone video, taken before and after surgery, so a surgeon can compare the two.</p>
+    </div></section>
+    <section class="step"><div>
+      <h3>A face is hard to scan. It blinks, breathes and shines.</h3>
+      <p>Someone walks a phone around the patient's face. Edebo keeps the frames worth using and throws out the rest. If the video is too dark or too fast, it says which, so the next try works.</p>
+      <p class="note">Sample head: <a href="http://www.triplegangers.com">Infinite 3D Head Scan by Lee Perry-Smith</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. He is not a patient, and Edebo did not make this scan.</p>
+    </div></section>
+    <section class="step"><div>
+      <h3>From video to model</h3>
+      <ol class="path"><li>Keep the sharpest frame at each angle, about 80 for a half-circle</li><li>Check light and blur</li><li>Rebuild the face in 3D</li><li>Cut it to 300,000 triangles, about 3 MB, so it opens on a phone</li><li>Line up two scans and measure the difference (prototype)</li></ol>
+    </div></section>
+    <section class="step"><div>
+      <h3>Proving it measures correctly</h3>
+      <p>To test the comparison, I added a 1.5 mm bump to a scan. The prototype found it and read back 1.5 mm, in about 12 seconds on a laptop.</p>
+      <p class="note">The orange patch shows an example area. It is not a real result.</p>
+      <p>I also ran rival 3D engines through one shared interface before choosing, so switching later doesn't mean starting again.</p>
+      <p class="with"><b>Built with</b> Python, RealityScan, COLMAP, FFmpeg, AWS SQS and S3</p>
+    </div></section>
+  </article>
+  <section class="step move" aria-hidden="true"><div></div></section>
+  <section class="step move" aria-hidden="true"><div></div></section>
+
+  <article>
+    <section class="step" id="inboundr"><div>
+      <h2>Inboundr</h2>
+      <p class="lead">Give it a company's website. It finds what search engines and AI assistants can't see, then writes the missing pieces.</p>
+    </div></section>
+    <section class="step"><div>
+      <h3>It reads a site the way a machine does</h3>
+      <p>Page structure, robots.txt, sitemap and llms.txt. What comes back is ready to use: a gap report, the corrected files, a keyword map and sample articles.</p>
+    </div></section>
+    <section class="step"><div>
+      <h3>From form to report</h3>
+      <ol class="path"><li>Save the request before anything else can fail</li><li>Fetch the site through a guarded connection</li><li>Run four AI jobs: gaps, articles, keywords, competitors</li><li>Check each answer, and retry the weak ones</li><li>Assemble the report and email it</li></ol>
+    </div></section>
+    <section class="step"><div>
+      <h3>Built to be interrupted</h3>
+      <p>Every job is a database row before it runs. One of my tests kills the worker halfway through, and the run has to pick up where it stopped.</p>
+      <p>The rebuilt pipeline passes 494 tests. Each new piece sits behind a switch, so it can go live, or come back off, on its own.</p>
+      <p class="with"><b>Built with</b> TypeScript, Astro, PostgreSQL, pg-boss, Gemini, Docker, AWS EC2</p>
+    </div></section>
+  </article>
+  <section class="step move" aria-hidden="true"><div></div></section>
+  <section class="step move" aria-hidden="true"><div></div></section>
+
+  <article class="flip">
+    <section class="step" id="word-alarm"><div>
+      <h2>Word Alarm</h2>
+      <p class="lead">An Android alarm with no snooze. To stop it, say a sentence using the word you learned yesterday.</p>
+    </div></section>
+    <section class="step"><div>
+      <h3>You can't half-sleep through a sentence</h3>
+      <p>It takes over the lock screen at full volume. In the evening you learn a new word from a set of 2,703 and record yourself using it. By morning, you had better remember it.</p>
+    </div></section>
+    <section class="step"><div>
+      <h3>From ringing to silence</h3>
+      <ol class="path"><li>Ring, even after a restart</li><li>Record what you say</li><li>Turn speech into text on the phone itself</li><li>Look for six words or more, with yesterday's word in any form</li><li>After three misses, let you type it</li></ol>
+    </div></section>
+    <section class="step"><div>
+      <h3>An alarm can't wait for the internet</h3>
+      <p>I first bundled speech models into the app, then deleted them and used the recogniser Android already has. Nothing in the morning needs a connection.</p>
+      <p>Words you've learned return after 2 days, then 4, then 8. It's built and unit-tested; trials on a real phone come next.</p>
+      <p class="with"><b>Built with</b> Kotlin, Jetpack Compose, SQLite, Android speech recognition, Gemini</p>
+    </div></section>
+  </article>
+  <section class="step move" aria-hidden="true"><div></div></section>
+  <section class="step move" aria-hidden="true"><div></div></section>
+
+  <article>
+    <section class="step" id="contextcapsule"><div>
+      <h2>Context&shy;Capsule</h2>
+      <p class="lead">A browser extension that packs a long AI chat into a briefing you can paste into the next one.</p>
+    </div></section>
+    <section class="step"><div>
+      <h3>Every new chat starts from zero</h3>
+      <p>Switch assistants or hit a limit, and you explain everything again. ContextCapsule reads the open chat on ChatGPT, Claude, Gemini, Grok or DeepSeek and keeps the goal, the decisions and what's still open.</p>
+    </div></section>
+    <section class="step"><div>
+      <h3>From chat to briefing</h3>
+      <ol class="path"><li>Recognise which assistant is open</li><li>Read the chat, with two backup methods</li><li>Remove repeated text</li><li>Send it to the AI you choose, or to one on your own computer</li><li>Return a seven-part handoff</li></ol>
+    </div></section>
+    <section class="step"><div>
+      <h3>Expecting other people's sites to change</h3>
+      <p>Chat sites rewrite their pages without warning. So each one gets three ways in, from the most stable to the last resort, with timed retries between them.</p>
+      <p class="with"><b>Built with</b> JavaScript and Chrome Manifest V3, with no build step and no dependencies</p>
+      <p class="links"><a class="go" href="https://chromewebstore.google.com/detail/contextcapsule/fmcjbdnbkjiiakafelkjbanfmpneedfp">Chrome Web Store</a><a href="https://github.com/J4ysh33l/Context_capsule">Read the code</a></p>
+    </div></section>
+  </article>
+
+  <section class="step hero flip" id="contact"><div>
+    <h2>Let's talk</h2>
+    <p class="lead">Hiring, or want a closer look at any of this? Write to me.</p>
+    <p class="lead"><a href="mailto:jaysheelbhat@gmail.com">jaysheelbhat@gmail.com</a></p>
+    <p class="links"><a class="go" href="https://github.com/J4ysh33l">See my GitHub</a><a href="#top">Back to the top</a></p>
+  </div></section>
+</main>
+<canvas id="near" aria-hidden="true"></canvas>
+<style>
+#levels b{position:fixed;left:0;top:0;z-index:2;padding:8px 14px;font-size:clamp(18px,2vw,26px);line-height:1.1;font-weight:500;opacity:0;pointer-events:none;white-space:nowrap}
+@media (max-width:760px){#levels b{font-size:16px;padding:7px 9px}.up{right:12px;bottom:12px;padding:11px 14px}}
+#levels b.on{background:var(--ink);color:var(--paper);font-weight:700}
+.up{position:fixed;right:20px;bottom:20px;z-index:4;background:var(--ink);color:var(--paper);padding:13px 18px;font-weight:700;text-decoration:none;border:2px solid var(--paper);transition:opacity .25s,visibility .25s}
+.up:hover{background:var(--paper);color:var(--ink);border-color:var(--ink)}.up.off{opacity:0;visibility:hidden}
+</style>
+<div id="levels" aria-hidden="true"><b>Edebo</b><b>Inboundr</b><b>Word Alarm</b><b>ContextCapsule</b></div>
+<a class="up" href="#top">Back to top</a>
+
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+const $ = (s) => [...document.querySelectorAll(s)];
+const steps = $('.step'), links = $('.bar nav a'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const INK = 0x111111, HOT = new THREE.Color(0xff4d00), T = Math.PI * 2, N = innerWidth < 760 ? 8000 : 14000;
+
+let gl;
+try { gl = new THREE.WebGLRenderer({ canvas: document.getElementById('stage'), antialias: true, alpha: true }); }
+catch { document.getElementById('stage').remove(); } // the page still reads without 3D
+if (gl) start();
+
+function start() {
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 200), sway = new THREE.Group(), tilt = new THREE.Group(), world = new THREE.Group();
+  scene.add(sway); sway.add(tilt); tilt.add(world);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b6ae, 2.4));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-4, 7, 9); scene.add(sun);
+
+  /* ---------- the machine: every part shares one shaft along x ---------- */
+  const disc = (ro, ri, h, teeth = 0, deep = 0, holes = 0, hr = 0, hd = 0) => {
+    const s = new THREE.Shape();
+    if (teeth) for (let i = 0; i < teeth * 4; i++) { const a = (i + 0.5) / (teeth * 4) * T, r = i % 4 < 2 ? ro : ro - deep; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+    else s.absarc(0, 0, ro, 0, T);
+    const cut = (x, y, r) => s.holes.push(new THREE.Path().absarc(x, y, r, 0, T, true));
+    if (ri) cut(0, 0, ri);
+    for (let i = 0; i < holes; i++) cut(Math.cos(i / holes * T) * hd, Math.sin(i / holes * T) * hd, hr);
+    return new THREE.ExtrudeGeometry(s, { depth: h, curveSegments: 40, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1 }).translate(0, 0, -h / 2).rotateY(Math.PI / 2);
+  };
+  const rod = (r1, r2, h, x, y, z, along) => { const g = new THREE.CylinderGeometry(r1, r2, h, 28); if (along === 'x') g.rotateZ(Math.PI / 2); return g.translate(x, y, z); };
+  const spin = (g, a) => g.rotateX(a);
+  const around = (n, make) => Array.from({ length: n }, (_, i) => spin(make(i), i / n * T));
+  const PARTS = [
+    // Edebo: a ring of lenses looking inwards
+    [disc(1.62, 1.22, 0.34), disc(1.7, 1.5, 0.12), disc(0.34, 0.12, 0.5), ...around(10, () => rod(0.17, 0.13, 0.34, 0, 1.12, 0)), ...around(10, () => rod(0.09, 0.09, 0.06, 0, 0.93, 0)), ...around(5, () => new THREE.BoxGeometry(0.12, 0.95, 0.07).translate(0, 0.75, 0.0))],
+    // Inboundr: the drive gear
+    [disc(1.5, 0.12, 0.3, 36, 0.13, 6, 0.27, 0.86), disc(0.5, 0.12, 0.56), disc(1.24, 1.14, 0.42), ...around(12, () => rod(0.05, 0.05, 0.4, 0, 1.19, 0, 'x'))],
+    // Word Alarm: an escape wheel, a bell and two hammers
+    [disc(1.42, 0.12, 0.14, 15, 0.3, 5, 0.2, 0.72), new THREE.SphereGeometry(0.86, 40, 14, 0, T, 0, Math.PI / 2).rotateZ(-Math.PI / 2).translate(0.1, 0, 0), disc(0.92, 0.8, 0.07).translate(0.1, 0, 0), ...around(2, () => rod(0.05, 0.05, 1.1, -0.2, 0.75, 0)), ...around(2, () => new THREE.SphereGeometry(0.17, 20, 14).translate(-0.2, 1.32, 0))],
+    // ContextCapsule: a finned press with a piston
+    [disc(0.78, 0.2, 1.05), ...[-0.42, -0.21, 0, 0.21, 0.42].map((x) => disc(1.12, 0.7, 0.07).translate(x, 0, 0)), rod(0.36, 0.36, 0.7, 0.72, 0, 0, 'x'), disc(0.56, 0.1, 0.12).translate(1.05, 0, 0), ...around(4, () => rod(0.06, 0.06, 1.3, 0, 0.98, 0, 'x'))]
+  ];
+  const parts = PARTS.map((geos) => {
+    const g = new THREE.Group();
+    g.skin = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    g.wire = new THREE.LineBasicMaterial({ color: INK, transparent: true });
+    geos.forEach((q) => { g.add(new THREE.Mesh(q, g.skin), new THREE.LineSegments(new THREE.EdgesGeometry(q, 32), g.wire)); });
+    world.add(g); return g;
+  });
+  const extra = new THREE.Group(); // shaft, collars and end plates
+  extra.skin = new THREE.MeshLambertMaterial({ color: 0x2a2927, transparent: true }); extra.wire = new THREE.LineBasicMaterial({ color: INK, transparent: true });
+  const shaft = new THREE.Mesh(rod(0.1, 0.1, 1, 0, 0, 0, 'x'), extra.skin); extra.add(shaft);
+  const caps = [-1, 1].map(() => { const m = new THREE.Mesh(disc(0.42, 0.1, 0.16, 8, 0.07), extra.skin); extra.add(m); return m; });
+  world.add(extra);
+  const place = (k, open) => (k - 1.5) * (1.02 + 2.5 * open);
+
+  /* ---------- point shapes: [x, y, z, accent] ---------- */
+  let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647, r1 = () => r() * 2 - 1;
+  const seg = (a, b, w = 0) => { const t = r(); return [a[0] + (b[0] - a[0]) * t + r1() * w, a[1] + (b[1] - a[1]) * t + r1() * w, (a[2] || 0) + ((b[2] || 0) - (a[2] || 0)) * t + r1() * w]; };
+  const plate = (x, y, w, h, z = 0) => { const e = r(); if (e < 0.45) { const s = r() < w / (w + h); return s ? [x + r1() * w / 2, y + (r() < 0.5 ? 1 : -1) * h / 2, z] : [x + (r() < 0.5 ? 1 : -1) * w / 2, y + r1() * h / 2, z]; } return [x + r1() * w / 2, y + r1() * h / 2, z]; };
+  const hoop = (x, y, z, R, w, flat) => { const a = r() * T, q = R + r1() * w; return flat ? [x + Math.cos(a) * q, y + r1() * w, z + Math.sin(a) * q] : [x + Math.cos(a) * q, y + Math.sin(a) * q, z + r1() * w]; };
+  const tint = (p, c = 1) => [p[0], p[1], p[2] || 0, c];
+  const mix = (list) => { const sum = list.reduce((s, l) => s + l[0], 0); return Array.from({ length: N }, () => { let t = r() * sum; for (const [w, f] of list) if ((t -= w) <= 0) return f(); return list[0][1](); }); };
+  const row = (y, w, x0, h) => [x0 + r() * w, y + r1() * h, r1() * 0.02];
+  const word = (i) => { const w = [0.62, 0.42, 0.78, 0.5, 1.0, 0.56], gap = 0.12, line = i < 3 ? 0 : 1; let x = line ? -1.15 : -1.03; for (let j = line * 3; j < i; j++) x += w[j] + gap; return tint(plate(x + w[i] / 2, -0.65 - line * 0.48, w[i], 0.34), i === 4 ? 1 : 0); };
+  const bubbles = Array.from({ length: 9 }, (_, i) => ({ y: 1.7 - i * 0.42, w: 1.1 + ((i * 37) % 10) / 9, right: i % 2 }));
+  const caplet = (s) => { const u = r1(), a = r() * T, L = 0.72 * s, R = 0.62 * s; if (r() < 0.45) return [Math.cos(a) * R, u * L, Math.sin(a) * R]; const q = Math.sqrt(1 - u * u); return [Math.cos(a) * q * R, u * R + Math.sign(u) * L, Math.sin(a) * q * R]; };
+  const SHAPES = [
+    // Edebo: filled in once the photographed scan has loaded
+    [[], [], []],
+    // Inboundr: a page under a lens, four jobs in parallel, rows that survive
+    [mix([[3, () => plate(-0.25, 0, 2.3, 3.2)], [2, () => row(1.15, 1.5, -1.2, 0.09)], [3, () => { const i = Math.floor(r() * 7); return tint(row(0.65 - i * 0.28, 1.2 + ((i * 5) % 4) * 0.2, -1.2, 0.03), i === 2 || i === 5 ? 1 : 0); }], [3, () => hoop(0.75, -0.35, 0.7, 0.72, 0.05)], [1.2, () => seg([1.25, -0.88, 0.7], [1.9, -1.55, 0.7], 0.07)]]),
+      mix([[1, () => { const a = r() * T, y = r1(), q = Math.sqrt(1 - y * y); return [-1.9 + Math.cos(a) * q * 0.26, y * 0.26, Math.sin(a) * q * 0.26]; }], [4, () => { const l = Math.floor(r() * 4), t = r(), y = (1.5 - l) * 0.85 * Math.sin(Math.min(1, Math.min(t, 1 - t) * 3.2) * Math.PI / 2); return [-1.7 + t * 3.4, y + r1() * 0.018, (l % 2 ? 0.3 : -0.3) * Math.sin(t * Math.PI)]; }], [3.4, () => { const l = Math.floor(r() * 4); return tint(plate((l % 2) * 0.35 - 0.17, (1.5 - l) * 0.85, 0.72, 0.42, l % 2 ? 0.3 : -0.3), l === 1 ? 1 : 0); }], [2, () => plate(2.0, 0, 0.62, 0.86)]]),
+      mix([0, 1, 2, 3, 4].flatMap((i) => [[1.5, () => tint(hoop(0, 1.3 - i * 0.65, 0, 1.25, 0.02, true), i === 2 ? 1 : 0)], [1, () => { const a = r() * T; return tint([Math.cos(a) * 1.25, 1.3 - i * 0.65 - r() * 0.4, Math.sin(a) * 1.25], i === 2 ? 1 : 0); }], [0.9, () => { const a = r() * T, q = Math.sqrt(r()) * 1.25; return tint([Math.cos(a) * q, 1.3 - i * 0.65, Math.sin(a) * q], i === 2 ? 1 : 0); }]]))],
+    // Word Alarm: the clock, a voice becoming words, growing gaps between reviews
+    [mix([[4, () => hoop(0, -0.15, 0, 1.12, 0.07)], [1, () => hoop(0, -0.15, -0.3, 1.12, 0.03)], [1.2, () => { const a = Math.floor(r() * 12) / 12 * T, q = 0.84 + r() * 0.13; return [Math.cos(a) * q, Math.sin(a) * q - 0.15, 0.06]; }], [0.8, () => tint(seg([0, -0.15, 0.08], [0, 0.6, 0.08], 0.03))], [0.6, () => tint(seg([0, -0.15, 0.08], [0.46, -0.42, 0.08], 0.03))], [2.6, () => { const m = r() < 0.5 ? -1 : 1, a = r() * T, u = r(), q = Math.sqrt(1 - u * u) * 0.46, x = Math.cos(a) * q, y = u * 0.42, c = Math.cos(m * -0.6), s = Math.sin(m * -0.6); return [m * 0.8 + x * c - y * s, 1.02 + x * s + y * c, Math.sin(a) * q]; }], [0.8, () => { const m = r() < 0.5 ? -1 : 1; return seg([m * 0.72, -1.05, 0], [m * 1.0, -1.55, 0], 0.05); }]]),
+      mix([[5, () => { const i = Math.floor(r() * 44), x = -1.75 + i * 0.0814, h = 0.08 + 0.75 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.21 + 0.4)); return [x, 0.75 + r1() * h, r1() * 0.03]; }], ...[0, 1, 2, 3, 4, 5].map((i) => [i === 4 ? 1.3 : 0.8, () => word(i)])]),
+      mix([[1, () => seg([-1.9, -0.9], [1.95, -0.9], 0.01)], ...[[-1.85, -1.6], [-1.6, -1.1], [-1.1, -0.1], [-0.1, 1.9]].map(([a, b], i) => [0.8 + i * 0.7, () => { const t = r() * Math.PI, m = (a + b) / 2, R = (b - a) / 2; return tint([m - Math.cos(t) * R, -0.9 + Math.sin(t) * R * 1.55 + r1() * 0.015, r1() * 0.02], i === 3 ? 1 : 0); }]), ...[-1.85, -1.6, -1.1, -0.1, 1.9].map((x) => [0.5, () => { const a = r() * T, u = r1(), q = Math.sqrt(1 - u * u) * 0.1; return tint([x + Math.cos(a) * q, -0.9 + u * 0.1, Math.sin(a) * q]); }])]),
+    ],
+    // ContextCapsule: a long chat, three sieves, one capsule
+    [mix(bubbles.map((b, i) => [b.w, () => tint(plate(b.right ? 1.5 - b.w / 2 : -1.5 + b.w / 2, b.y, b.w, 0.28, i % 3 * 0.12 - 0.12), i === 2 || i === 7 ? 1 : 0)])),
+      mix([...[[1.5, 1.35], [0.4, 1.0], [-0.55, 0.65]].flatMap(([y, R]) => [[1.3, () => hoop(0, y, 0, R, 0.03, true)], [0.9, () => { const g = 0.21, x = r1() * R, z = r1() * R, s = r() < 0.5; const p = [s ? Math.round(x / g) * g : x, y, s ? z : Math.round(z / g) * g]; return Math.hypot(p[0], p[2]) < R ? p : hoop(0, y, 0, R, 0.02, true); }]]), [1.6, () => { const t = r(), y = 1.95 - t * 3.1, R = Math.max(0.05, 0.85 - t * 0.82), a = r() * T, q = Math.sqrt(r()) * R; return tint([Math.cos(a) * q, y, Math.sin(a) * q]); }], [1.4, () => { const p = caplet(0.36); return tint([p[1] * 1.1, p[0] - 1.55, p[2]]); }]]),
+      mix([[6, () => { const p = caplet(1.35), c = Math.cos(0.5), s = Math.sin(0.5); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2], p[1] > 0 ? 1 : 0]; }], [1, () => { const p = hoop(0, 0, 0, 0.86, 0.02, true), c = Math.cos(0.5), s = Math.sin(0.5); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]]; }]])]
+  ];
+  // the solid part itself, as points, so it can dissolve and rebuild
+  const sample = (part) => {
+    const tri = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let sum = 0;
+    part.children.forEach((m) => { if (!m.isMesh) return; const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, p = g.attributes.position; for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); sum += b.clone().sub(a).cross(c.clone().sub(a)).length(); tri.push([sum, a.clone(), b.clone(), c.clone()]); } });
+    return Array.from({ length: N }, () => { const t = r() * sum; let lo = 0, hi = tri.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; tri[m][0] < t ? lo = m + 1 : hi = m; } let u = r(), v = r(); if (u + v > 1) { u = 1 - u; v = 1 - v; } const [, A, B, C] = tri[lo]; return [A.x + (B.x - A.x) * u + (C.x - A.x) * v, A.y + (B.y - A.y) * u + (C.y - A.y) * v, A.z + (B.z - A.z) * u + (C.z - A.z) * v, 1]; });
+  };
+  const pack = (pts, turn) => { const f = new Float32Array(N * 4), v = new THREE.Vector3(), q = new THREE.Euler(...turn); pts.forEach((p, i) => { v.set(p[0], p[1], p[2] || 0).applyEuler(q); f.set([v.x, v.y, v.z, p[3] || 0], i * 4); }); return f; };
+
+  /* ---------- one pose per scroll step ---------- */
+  const TURN = [[0.35, 0.42, -0.42], [0.3, 0.12, 0.35], [-0.3, 0.12, -0.12], [0.3, 0.3, 0.35]], PITCH = [[0.1, 0.02, 0.02], [0.05, 0.1, 0.42], [0.05, 0.05, 0.05], [0.05, 0.36, 0.08]];
+  // each project hangs further down the same shaft; the camera swings to the other side to reach it
+  const VIEW = [[0.2, 2.0, 0.1], [0.24, 0.85, -0.22], [0.3, 2.5, 0.5], [0.34, 0.62, -0.62]], SIDE = [-1, 1, -1, 1], END = [0.28, -0.72, 0.1];
+  const FULL = 2.4, POSE = [{ kind: 'all', k: -1, at: 0, open: 0, dist: 13.4, side: 1.2, turn: [0.3, 0.72, 0], z: 0, lit: -1, solid: 1, field: 0.42 }];
+  for (let k = 0; k < 4; k++) {
+    POSE.push({ kind: 'part', k, at: place(k, 1), open: 1, dist: 9.4, side: SIDE[k], turn: VIEW[k], z: 0, lit: k, solid: 1, field: FULL, dots: pack(sample(parts[k]), VIEW[k]) });
+    SHAPES[k].forEach((q, i) => POSE.push({ kind: 'shape', k, at: place(k, 1), open: 1, dist: [10.4, k % 2 ? 11.2 : 9.6, 10][i], side: SIDE[k], turn: [VIEW[k][0] + 0.06 * i, VIEW[k][1] + 0.16 * (i + 1) * (k === 0 ? -1 : 1), VIEW[k][2] * (1 + 0.3 * i)], z: -4.2, off: [SIDE[k] * 3.7, [1.5, -1.2, 1.3][i]], lit: k, solid: 0, field: [0, 0.42, 0][i], night: k % 2 === 1 && i === 1, head: k === 0, dots: k ? pack(q, [PITCH[k][i], TURN[k][i], 0]) : POSE[1].dots }));
+    if (k === 3) break;
+    // between projects the shaft stands upright and the camera rides down it, one level at a time
+    const down = (j, y) => ({ kind: 'move', k: j, at: place(j, 1), open: 1, dist: 15.5, side: 0, turn: [0.4, y, -Math.PI / 2], z: 0, lit: j, solid: 1, field: 0.37, tag: 1 });
+    const from = down(k, 0.5), to = down(k + 1, 1.3);
+    from.dots = to.dots = pack(sample(parts[k]), from.turn); POSE.push(from, to);
+  }
+  POSE.push({ kind: 'all', k: 4, at: 0, open: 0.06, dist: 15.4, side: -1.35, turn: END, z: 0, lit: -1, solid: 1, field: 0.42 });
+  POSE[0].dots = POSE[1].dots;
+  const LAST = POSE.length - 1, whole = POSE[LAST].dots = new Float32Array(N * 4); // the last shape is the full machine, so the capsule rebuilds it
+  parts.forEach((p, k) => { const f = pack(sample(p).map((q) => [q[0] + place(k, 0.06), q[1], q[2], 0]), END); for (let i = k; i < N; i += 4) whole.set(f.subarray(i * 4, i * 4 + 4), i * 4); });
+
+  const cloud = new THREE.BufferGeometry(), jit = new Float32Array(N * 3).map(r1);
+  const from = new THREE.BufferAttribute(new Float32Array(N * 4), 4), to = new THREE.BufferAttribute(new Float32Array(N * 4), 4);
+  cloud.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); cloud.setAttribute('a', from); cloud.setAttribute('b', to);
+  const plain = new Float32Array(N * 4), inkA = new THREE.BufferAttribute(new Float32Array(N * 4), 4), inkB = new THREE.BufferAttribute(new Float32Array(N * 4), 4); cloud.setAttribute('ca', inkA); cloud.setAttribute('cb', inkB); cloud.setAttribute('j', new THREE.BufferAttribute(jit, 3));
+  const dots = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { m: { value: 0 }, o: { value: 0 }, t: { value: 0 }, s: { value: 1 }, wild: { value: 1 }, hot: { value: HOT.clone() }, base: { value: new THREE.Color(INK) } },
+    vertexShader: `attribute vec4 a,b,ca,cb;attribute vec3 j;varying vec4 c;uniform float m,t,s,wild;varying float h;varying float d;
+      void main(){float late=clamp((1.8-b.y)/3.6,0.,1.)*.45+abs(j.x)*.1;float e=smoothstep(late,late+.45,m);
+      vec3 p=mix(a.xyz,b.xyz,e);float k=sin(e*3.14159)*wild;
+      p+=k*vec3(j.x*.5+sin(p.y*3.+t)*.18,j.y*.5,j.z*.9+cos(p.x*2.+t)*.25);
+      p+=wild*.008*sin(t*1.3+j*9.);
+      vec4 v=modelViewMatrix*vec4(p,1.);h=mix(a.w,b.w,e);c=mix(ca,cb,e);d=v.z;gl_Position=projectionMatrix*v;gl_PointSize=s*(.85+.35*abs(j.z)+h*.25)/-v.z;}`,
+    fragmentShader: `uniform float o;uniform vec3 hot,base;varying vec4 c;varying float h;varying float d;
+      void main(){float q=length(gl_PointCoord-.5);if(q>.5)discard;gl_FragColor=vec4(mix(mix(base,hot,h),c.rgb,c.a),o*mix(.86,1.,max(h,c.a))*smoothstep(.5,.38,q));
+      #include <colorspace_fragment>
+      }` });
+  const mist = new THREE.Points(cloud, dots); mist.frustumCulled = false; sway.add(mist);
+
+  /* ---------- Edebo's head: a real photogrammetry scan (see head/LICENSE.txt) ---------- */
+  const bust = new THREE.Group(), cards = new THREE.Group(), cutAt = { value: -9 }, heat = { value: 0 }; let skin, mesh, cardSkins = [];
+  bust.visible = false; sway.add(bust);
+  loadHead().catch((err) => console.warn('head scan not loaded', err)); // without it the points keep the machine part's shape
+  async function loadHead() {
+    const pic = async (file) => { const m = await createImageBitmap(await (await fetch(file)).blob()), c = document.createElement('canvas'); c.width = m.width; c.height = m.height; c.getContext('2d', { willReadFrequently: true }).drawImage(m, 0, 0); return c; };
+    const [bin, colour, normal, shine] = await Promise.all([fetch('./head/scan.glb').then((q) => q.arrayBuffer()), pic('./head/colour.jpg'), pic('./head/normal.jpg'), pic('./head/shine.jpg')]);
+    const len = new DataView(bin).getUint32(12, true), doc = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 20, len))), prim = doc.meshes[0].primitives[0];
+    const read = (n, size, Kind) => { const acc = doc.accessors[n], view = doc.bufferViews[acc.bufferView], at = 28 + len + (view.byteOffset || 0) + (acc.byteOffset || 0); return new THREE.BufferAttribute(new Kind(bin.slice(at, at + acc.count * size * Kind.BYTES_PER_ELEMENT)), size); };
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', read(prim.attributes.POSITION, 3, Float32Array)); geo.setAttribute('normal', read(prim.attributes.NORMAL, 3, Float32Array)); geo.setAttribute('uv', read(prim.attributes.TEXCOORD_0, 2, Float32Array)); geo.setIndex(read(prim.indices, 1, Uint16Array));
+    const map = new THREE.CanvasTexture(colour); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+    skin = new THREE.MeshPhongMaterial({ map, normalMap: new THREE.CanvasTexture(normal), specularMap: new THREE.CanvasTexture(shine), specular: 0x2b2624, shininess: 24, transparent: true });
+    skin.normalScale.set(0.85, 0.85);
+    skin.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { cutAt, heat, hotC: { value: HOT } });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 at;').replace('#include <begin_vertex>', '#include <begin_vertex>\nat=position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 at;uniform float cutAt,heat;uniform vec3 hotC;').replace('#include <map_fragment>', `#include <map_fragment>
+        if(at.x<cutAt)discard;
+        float away=distance(at,vec3(.98,.7,1.7)),inside=smoothstep(.98,.1,away);
+        float ringed=smoothstep(.07,.03,abs(fract(away*4.)-.5))*step(away,1.);
+        diffuseColor.rgb=mix(diffuseColor.rgb,hotC,heat*max(inside*.85,ringed));`);
+    };
+    mesh = new THREE.Mesh(geo, skin);
+    const lines = new THREE.LineSegments(new THREE.WireframeGeometry(geo), new THREE.ShaderMaterial({ transparent: true, uniforms: { cutAt, o: { value: 0.55 } }, vertexShader: 'varying vec3 at;void main(){at=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 at;uniform float cutAt,o;void main(){if(at.x>cutAt)discard;gl_FragColor=vec4(vec3(.005),o);}' }));
+    // hides the far side of the wire half, as a solid model would
+    const mask = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })); mask.renderOrder = -1;
+    bust.add(mask, mesh, lines); bust.scale.setScalar(0.43); bust.lines = lines; bust.mask = mask;
+
+    // the video frames: the same head photographed from eleven angles
+    const booth = new THREE.Scene(), lens = new THREE.PerspectiveCamera(30, 0.72, 0.1, 100), model = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ map, normalMap: skin.normalMap, specular: 0x2b2624, shininess: 24 }));
+    const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(-4, 6, 9); booth.add(model, key, new THREE.HemisphereLight(0xffffff, 0xb9b6ae, 1.6)); gl.setClearColor(0xe9e5df, 1);
+    for (let i = 0; i < 11; i++) {
+      const a = -1.5 + 3 * i / 10, rt = new THREE.WebGLRenderTarget(180, 250, { type: THREE.HalfFloatType, samples: 4 });
+      lens.position.set(Math.sin(a) * 15.5, 0.6, Math.cos(a) * 15.5); lens.lookAt(0, 0.5, 0); gl.setRenderTarget(rt); gl.clear(); gl.render(booth, lens);
+      const bad = i === 2 || i === 7, m = new THREE.MeshBasicMaterial({ map: rt.texture, color: bad ? 0xff7a45 : 0xffffff, transparent: true, side: THREE.DoubleSide }), card = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 1), m), rim = new THREE.LineSegments(new THREE.EdgesGeometry(card.geometry), new THREE.LineBasicMaterial({ color: bad ? 0xff4d00 : INK, transparent: true }));
+      card.add(rim); card.position.set(Math.sin(a) * 2.75, 0, Math.cos(a) * 2.75); card.rotation.y = a; cards.add(card); cardSkins.push(m, rim.material);
+    }
+    gl.setRenderTarget(null); gl.setClearColor(0x000000, 0); cards.rotation.x = 0.46; cards.position.y = -0.15; sway.add(cards);
+
+    // the same scan as coloured points, for the moment it assembles
+    const P = geo.attributes.position, Q = geo.attributes.normal, U = geo.attributes.uv, I = geo.index, px = colour.getContext('2d').getImageData(0, 0, colour.width, colour.height).data, lin = (v) => (v / 255) ** 2.2;
+    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), areas = []; let sum = 0;
+    for (let i = 0; i < I.count; i += 3) { A.fromBufferAttribute(P, I.getX(i)); B.fromBufferAttribute(P, I.getX(i + 1)); C.fromBufferAttribute(P, I.getX(i + 2)); sum += B.sub(A).cross(C.sub(A)).length(); areas.push(sum); }
+    const pts = [], ink = new Float32Array(N * 4);
+    for (let n = 0; n < N; n++) {
+      const t = r() * sum; let lo = 0, hi = areas.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; areas[m] < t ? lo = m + 1 : hi = m; }
+      let u = r(), v = r(); if (u + v > 1) { u = 1 - u; v = 1 - v; } const w = 1 - u - v, [a, b, c] = [0, 1, 2].map((q) => I.getX(lo * 3 + q)), at = (attr, q) => attr.array[a * attr.itemSize + q] * w + attr.array[b * attr.itemSize + q] * u + attr.array[c * attr.itemSize + q] * v;
+      pts.push([at(P, 0) * 0.43, at(P, 1) * 0.43, at(P, 2) * 0.43, 0]);
+      const o = (Math.min(colour.height - 1, Math.floor((1 - at(U, 1)) * colour.height)) * colour.width + Math.min(colour.width - 1, Math.floor(at(U, 0) * colour.width))) * 4, shade = 0.75 + 0.5 * Math.max(0, at(Q, 1) * 0.5 + at(Q, 2) * 0.7);
+      ink.set([lin(px[o]) * shade, lin(px[o + 1]) * shade, lin(px[o + 2]) * shade, 1], n * 4);
+    }
+    [2, 3, 4].forEach((n, i) => { POSE[n].dots = pack(pts, [PITCH[0][i], TURN[0][i], 0]); POSE[n].ink = ink; POSE[n].face = [PITCH[0][i], TURN[0][i]]; });
+    pair = -1; wake();
+  }
+
+  /* ---------- near layer: out-of-focus parts that pass in front of the copy ---------- */
+  const near = new THREE.WebGLRenderer({ canvas: document.getElementById('near'), alpha: true }), hall = new THREE.Scene(), eye = new THREE.OrthographicCamera(-1, 1, 1, -1, -4000, 4000);
+  const lamp = new THREE.DirectionalLight(0xffffff, 2.6); lamp.position.set(-3, 5, 8); hall.add(lamp, new THREE.HemisphereLight(0xffffff, 0x8a8680, 2));
+  const PASS = POSE.map((p, i) => ({ i, p, next: POSE[i + 1] })).filter(({ p, next, i }) => next && (i === 0 || i === LAST - 1 || (p.kind === 'move' && next.kind === 'move') || (p.kind === 'shape' && POSE[i - 1].kind === 'part'))).map(({ i, p, next }, n) => ({ i, side: next.side || -1, big: p.kind !== 'shape' })).map((p, n) => {
+    const m = new THREE.Mesh([() => disc(1, 0.5, 0.42, 14, 0.16), () => disc(1, 0.72, 0.3), () => disc(1, 0.3, 0.34, 0, 0, 7, 0.17, 0.66), () => disc(1, 0.8, 0.5), () => disc(1, 0.2, 0.26, 9, 0.26, 5, 0.13, 0.5), () => disc(1, 0.62, 0.3, 30, 0.08)][n % 6](), new THREE.MeshLambertMaterial({ color: p.big ? 0x1c1b1a : HOT }));
+    m.rotation.set(0.5, n % 2 ? 0.9 : 2.2, 0.3); hall.add(m); return { ...p, m };
+  });
+
+  /* ---------- scroll drives everything ---------- */
+  const up = $('.up')[0], bar = $('.bar')[0], name = $('.name')[0], levels = $('#levels b'), spot = new THREE.Vector3(), first = [0, 1, 2, 3].map((k) => POSE.findIndex((p) => p.k === k && p.kind === 'part'));
+  const field = document.getElementById('field'), words = $('#words b'), copy = steps.map((q) => q.firstElementChild);
+  const GHOST = [new THREE.Color(0xf0ede8), new THREE.Color(0xf04a04), new THREE.Color(0x2a2927)], FAINT = [new THREE.Color(0xd2cdc5), new THREE.Color(0xb83200), new THREE.Color(0x0b0b0b), new THREE.Color(0x8d8880)], WHITE = new THREE.Color(0xffffff), BLACK = new THREE.Color(INK), DARK = new THREE.Color(0x2a2927), one = new THREE.Color(), two = new THREE.Color();
+  let W = 0, H = 0, goal = 0, now = -1, pair = -1, px = 0, py = 0, sx = 0, sy = 0, mids = [], queued = 0;
+  const lerp = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const ghost = (P, set) => set[P.field < 0.1 ? 0 : P.night ? 2 : 1];
+  const look = (P, k) => P.kind === 'all' ? [1, k % 2 ? HOT : WHITE, BLACK] : P.kind === 'move' ? (P.lit === k ? [1, WHITE, BLACK] : [1, GHOST[0], FAINT[3]]) : P.lit === k ? [P.kind === 'part' ? 1 : 0, WHITE, BLACK] : [k > P.lit ? 1 : 0, ghost(P, GHOST), ghost(P, FAINT)];
+  const read = () => {
+    const y = scrollY + innerHeight / 2; let i = 0; while (i < mids.length - 1 && y > mids[i + 1]) i++;
+    goal = i >= mids.length - 1 ? mids.length - 1 : i + Math.min(1, Math.max(0, (y - mids[i]) / (mids[i + 1] - mids[i])));
+    const k = POSE[Math.round(goal)].k + 1; up.classList.toggle('off', goal < 0.6); name.style.opacity = goal < 0.5 ? 0 : 1;
+    links.forEach((l, n) => { if (n !== k) return l.removeAttribute('aria-current'); if (!l.hasAttribute('aria-current')) { l.setAttribute('aria-current', 'true'); l.parentNode.scrollTo({ left: l.offsetLeft - 60 }); } });
+    wake();
+  };
+  const size = () => {
+    W = innerWidth; H = innerHeight; gl.setPixelRatio(Math.min(2, devicePixelRatio)); gl.setSize(W, H, false); cam.aspect = W / H;
+    near.setPixelRatio(1); near.setSize(W, H, false); Object.assign(eye, { left: -W / 2, right: W / 2, top: H / 2, bottom: -H / 2 }); eye.updateProjectionMatrix();
+    const small = W <= 760;
+    mids = steps.map((s) => { const b = s.getBoundingClientRect(); return b.top + scrollY + b.height / 2; });
+    dots.uniforms.s.value = H * gl.getPixelRatio() * (small ? 0.052 : 0.036); read();
+  };
+  const wake = () => { if (!queued) queued = requestAnimationFrame(frame); };
+  function frame(ms) {
+    queued = 0; const still = calm.matches, time = still ? 0 : ms / 1000;
+    if (now < 0 || still) now = goal; else now += (goal - now) * 0.12;
+    sx += (px - sx) * 0.06; sy += (py - sy) * 0.06;
+    const i = Math.min(POSE.length - 2, Math.floor(now)), f = still ? Math.round(now - i) : now - i, A = POSE[i], B = POSE[i + 1], e = ease(0.2, 0.85, f);
+    if (pair !== i) { from.array.set(A.dots); to.array.set(B.dots); inkA.array.set(A.ink || plain); inkB.array.set(B.ink || plain); from.needsUpdate = to.needsUpdate = inkA.needsUpdate = inkB.needsUpdate = true; pair = i; }
+    const open = lerp(A.open, B.open, e), out = A.solid && !B.solid, back = !A.solid && B.solid;
+    const solid = out ? 1 - ease(0.12, 0.42, f) : back ? ease(0.72, 0.92, f) : A.solid;
+    dots.uniforms.o.value = out ? ease(0.08, 0.26, f) : back ? 1 - ease(0.8, 0.97, f) : A.solid ? 0 : 1;
+    dots.uniforms.m.value = ease(0, 1, (f - 0.16) / 0.68); dots.uniforms.t.value = time; dots.uniforms.wild.value = still ? 0 : 1;
+    mist.visible = dots.uniforms.o.value > 0.01;
+
+    // colour: the stage lights up around the part, shrinks to a disc, then clears
+    const small = W <= 760, side = lerp(A.side, B.side, e), tag = lerp(A.tag || 0, B.tag || 0, e), cx = small ? W * lerp(0.5, 0.33, tag) : W * (0.5 + side * 0.2 - tag * 0.04), cy = small ? H * lerp(0.31, 0.5, tag) : H * 0.51;
+    const span = lerp(A.field, B.field, e), g = ease(0.05, 0.4, span), full = ease(0.5, 1.4, span);
+    field.style.clipPath = `circle(${(span * lerp(Math.min(W, H), Math.max(W, H), full)).toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
+    const night = A.night || B.night; // two of the discs are black, to keep white, orange and black near 60/30/10
+    field.style.background = night ? 'var(--ink)' : 'var(--hot)';
+    dots.uniforms.hot.value.copy(HOT).lerp(WHITE, night ? 0 : g); dots.uniforms.base.value.copy(BLACK).lerp(WHITE, night ? g : 0);
+    words.forEach((w, n) => { const at = n === 0 ? 0 : n === 5 ? LAST : first[n - 1] + 1.5, d = now - at, reach = n === 0 || n === 5 ? 0.4 : 1.6; w.style.opacity = 1 - ease(reach, reach + 0.4, Math.abs(d)); w.style.transform = `translate3d(${(-d * 7 * (n % 2 ? -1 : 1)).toFixed(2)}vw,${(-d * 3).toFixed(2)}vh,0)`; });
+    copy.forEach((c, n) => { c.style.opacity = still ? 1 : 1 - ease(small ? 0.24 : 0.36, small ? 0.4 : 0.54, Math.abs(goal - n)); });
+
+    const dim = lerp(A.solid, B.solid, e); // 1: machine in front, 0: far behind the points
+    one.copy(ghost(A, GHOST)).lerp(two.copy(ghost(B, GHOST)), e);
+    parts.forEach((p, k) => {
+      const [va, sa, wa] = look(A, k), [vb, sb, wb] = look(B, k), melt = out && A.lit === k, form = back && (B.lit === k || B.kind === 'all');
+      const v = melt || form ? solid : lerp(va, vb, va > vb ? ease(0.1, 0.45, f) : ease(0.4, 0.85, f)), way = k % 2 ? -1 : 1;
+      p.position.x = place(k, open); p.visible = v > 0.01; p.skin.opacity = p.wire.opacity = v; p.skin.depthWrite = v > 0.5;
+      p.skin.color.copy(sa).lerp(sb, e); p.wire.color.copy(wa).lerp(wb, e);
+      p.rotation.x = A.solid && B.solid ? way * T * e + (i === 0 ? (1 - e) * (time * 0.25 * way % T) : 0) : B.kind === 'all' ? Math.sin(time * 0.3 + k) * 0.6 * ease(0.9, 1, f) : 0;
+    });
+    const L = place(3, open) + 2.2, edge = (P) => P.kind === 'all' || P.kind === 'move' ? -L : place(P.lit, open) - 1.7, left = lerp(edge(A), edge(B), e);
+    shaft.scale.x = L - left; shaft.position.x = (L + left) / 2; caps[0].position.x = left + 0.3; caps[1].position.x = L - 0.3;
+    extra.skin.color.copy(DARK).lerp(one, 1 - dim); extra.skin.opacity = B.kind === 'all' ? solid : 1;
+
+    // the scan: points gather, then the photographed skin takes over
+    const hA = A.face ? 1 : 0, hB = B.face ? 1 : 0, flesh = hA && hB ? 1 : hB ? ease(0.72, 0.96, f) : hA ? 1 - ease(0.04, 0.26, f) : 0;
+    if (hA && hB) mist.visible = false; else if (hA) dots.uniforms.o.value *= ease(0.02, 0.2, f); else if (hB) dots.uniforms.o.value *= 1 - ease(0.86, 1, f);
+    bust.visible = flesh > 0.01;
+    if (bust.visible) {
+      const fa = A.face || B.face, fb = B.face || A.face, step = i - 2 + e; bust.scale.setScalar(small ? 0.37 : 0.43); bust.rotation.set(lerp(fa[0], fb[0], e), lerp(fa[1], fb[1], e), 0);
+      skin.opacity = flesh; cutAt.value = 0.1 - 4.8 * Math.min(1, Math.abs(step - 1) * 1.15); heat.value = ease(1.45, 2, step); bust.lines.visible = bust.mask.visible = cutAt.value > -4.4;
+    }
+    const deal = !skin ? 0 : i === 1 ? ease(0.7, 1, f) : i === 2 ? 1 - ease(0.1, 0.6, f) : 0;
+    cards.visible = deal > 0.01; cards.scale.setScalar(0.6 + 0.4 * deal); cards.rotation.y = 0.15 + (1 - deal) * 0.9; cardSkins.forEach((m) => { m.opacity = deal; });
+
+    world.position.x = -lerp(A.at, B.at, e); tilt.position.set(...[0, 1].map((n) => lerp(A.off?.[n] || 0, B.off?.[n] || 0, e)), lerp(A.z, B.z, e)); // behind the points, the rest of the shaft waits at the outer edge
+    tilt.rotation.set(...[0, 1, 2].map((n) => lerp(A.turn[n], B.turn[n], e)));
+    sway.rotation.set(sy * 0.12, sx * 0.26 + Math.sin(time * 0.4) * 0.05, 0);
+    cam.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
+    cam.position.z = lerp(A.dist, B.dist, e) * Math.max(1, (small ? 0.86 : 1.35) / cam.aspect) - Math.sin(e * Math.PI) * (out ? 1.6 : back ? -1.2 : 0.6);
+    gl.render(scene, cam); bar.style.background = `rgb(255 255 255/${(0.94 * ease(0.6, 1, tag)).toFixed(2)})`;
+    levels.forEach((l, k) => { // names sit beside their part while the camera rides the shaft
+      if (!tag) return void (l.style.opacity = 0);
+      parts[k].getWorldPosition(spot); const deep = cam.position.z - spot.z, unit = H / (2 * Math.tan(Math.PI / 12) * deep); spot.project(cam);
+      const ly = (1 - spot.y) / 2 * H; l.style.opacity = ease(0.55, 1, tag) * ease(small ? 95 : 70, small ? 125 : 100, ly);
+      l.style.transform = `translate(${((spot.x + 1) / 2 * W + unit * 1.95).toFixed(1)}px,${((1 - spot.y) / 2 * H).toFixed(1)}px) translateY(-50%)`; l.classList.toggle('on', k === (e < 0.5 ? A.lit : B.lit));
+    });
+
+    // near parts rise faster than the page, so they pass between the reader and the copy
+    const R = Math.min(H * 0.36, W * 0.42);
+    PASS.forEach((p) => { const q = (now - p.i - 0.5) * 2; p.m.visible = !still && Math.abs(q) < 1.5; if (!p.m.visible) return; p.m.scale.setScalar(R * (p.big ? 1 : 0.8)); p.m.position.set(p.side * W * (0.47 - 0.14 * (1 - q * q)) - sx * 60, q * H * 0.76 + sy * 40, 0); p.m.rotation.z = 0.3 + q * 0.9; });
+    near.render(hall, eye);
+    if (!document.hidden && (!still || Math.abs(goal - now) > 0.001)) wake();
+  }
+  addEventListener('scroll', read, { passive: true }); addEventListener('resize', size); document.addEventListener('visibilitychange', wake); calm.addEventListener('change', wake);
+  addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse') { px = ev.clientX / innerWidth - 0.5; py = ev.clientY / innerHeight - 0.5; } });
+  document.fonts?.ready.then(size); size();
+}
+</script>
+</body>
+</html>
