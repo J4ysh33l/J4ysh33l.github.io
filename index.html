@@ -386,7 +386,7 @@ function start() {
   const wake = () => { if (!queued) queued = requestAnimationFrame(frame); };
   function frame(ms) {
     queued = 0; const still = calm.matches, time = still ? 0 : ms / 1000;
-    if (now < 0 || still) now = goal; else now += (goal - now) * 0.15;
+    if (now < 0 || still) now = goal; else { now = Math.min(goal + 1.2, Math.max(goal - 1.2, now)); now += (goal - now) * 0.15; } // a jump from the menu skips the projects in between
     sx += (px - sx) * 0.06; sy += (py - sy) * 0.06;
     const i = Math.min(POSE.length - 2, Math.floor(now)), f = still ? Math.round(now - i) : now - i, A = POSE[i], B = POSE[i + 1], e = ease(0.2, 0.85, f);
     if (pair !== i) { from.array.set(A.dots); to.array.set(B.dots); inkA.array.set(A.ink || plain); inkB.array.set(B.ink || plain); from.needsUpdate = to.needsUpdate = inkA.needsUpdate = inkB.needsUpdate = true; pair = i; }
