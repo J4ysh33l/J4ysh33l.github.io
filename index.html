@@ -44,14 +44,14 @@ a{color:inherit;text-underline-offset:4px}a:hover{color:var(--deep)}
 <canvas id="stage" aria-hidden="true"></canvas>
 <style>
 main{position:relative;z-index:2;pointer-events:none}
-.step{min-height:140svh;display:flex;align-items:center;padding:90px max(24px,calc(50vw - 620px))}
+.step{min-height:74svh;scroll-margin-top:13svh;display:flex;align-items:center;padding:40px max(24px,calc(50vw - 620px))}
 .step>div{width:min(430px,38vw);pointer-events:auto;display:grid;gap:18px}
 h1{font-size:clamp(46px,6.6vw,92px);line-height:.94;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
 h2{overflow-wrap:break-word;font-size:clamp(46px,5.8vw,80px);line-height:.94;letter-spacing:-.035em;font-weight:700}
 h3{font-size:clamp(28px,2.9vw,38px);line-height:1.08;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
 .role{font-size:clamp(24px,2.6vw,34px);font-weight:500;line-height:1.1}.note{font-size:14px;color:var(--soft)}
 .lead{font-size:21px;line-height:1.42;text-wrap:pretty}
-.flip.step,.flip .step{justify-content:flex-end}.hero{min-height:100svh}.step.turn{min-height:75svh}.hero>div{width:min(520px,44vw)}
+.flip.step,.flip .step{justify-content:flex-end}.hero{min-height:100svh}.hero.step{scroll-margin-top:0}#edebo,#contact{margin-top:-14svh}.hero>div{width:min(520px,44vw)}
 .path{padding:0;list-style:none;counter-reset:n;display:grid}
 .path li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;padding:10px 0;border-top:1px solid var(--ink);line-height:1.38}
 .path li::before{content:counter(n);font-weight:700;color:var(--deep)}
@@ -61,8 +61,8 @@ h3{font-size:clamp(28px,2.9vw,38px);line-height:1.08;letter-spacing:-.02em;font-
 .links{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
 @media (max-width:760px){
   .bar{display:block;padding:10px 16px 0}.name{display:block;padding:4px 0}.bar nav{margin-inline:-12px}.bar nav a{font-size:15px;padding:12px}
-  .step,.hero{min-height:135svh;align-items:flex-end;padding:0 0 25svh}
-  .step>div,.hero>div{width:100%;padding:20px;gap:12px}#words b{font-size:54vw;place-items:start center;padding-top:16svh}
+  .step{min-height:62svh;scroll-margin-top:19svh;align-items:flex-end;padding:0}.hero{min-height:100svh;padding-bottom:19svh}#edebo,#contact{margin-top:-30svh}
+  .step>div,.hero>div{width:100%;position:relative;top:11.5svh;padding:20px;gap:12px}#words b{font-size:54vw;place-items:start center;padding-top:16svh}
   body{font-size:16px}.lead{font-size:18px}.path li{padding:7px 0}
 }
 </style>
@@ -96,7 +96,6 @@ h3{font-size:clamp(28px,2.9vw,38px);line-height:1.08;letter-spacing:-.02em;font-
       <p class="with"><b>Built with</b> Python, RealityScan, COLMAP, FFmpeg, AWS SQS and S3</p>
     </div></section>
   </article>
-  <section class="step turn" aria-hidden="true"><div></div></section>
 
   <article>
     <section class="step" id="inboundr"><div>
@@ -118,7 +117,6 @@ h3{font-size:clamp(28px,2.9vw,38px);line-height:1.08;letter-spacing:-.02em;font-
       <p class="with"><b>Built with</b> TypeScript, Astro, PostgreSQL, pg-boss, Gemini, Docker, AWS EC2</p>
     </div></section>
   </article>
-  <section class="step turn" aria-hidden="true"><div></div></section>
 
   <article class="flip">
     <section class="step" id="word-alarm"><div>
@@ -140,7 +138,6 @@ h3{font-size:clamp(28px,2.9vw,38px);line-height:1.08;letter-spacing:-.02em;font-
       <p class="with"><b>Built with</b> Kotlin, Jetpack Compose, SQLite, Android speech recognition, Gemini</p>
     </div></section>
   </article>
-  <section class="step turn" aria-hidden="true"><div></div></section>
 
   <article>
     <section class="step" id="contextcapsule"><div>
@@ -276,10 +273,11 @@ function start() {
   for (let k = 0; k < 4; k++) {
     POSE.push({ kind: 'part', k, at: place(k, 1), open: 1, dist: 9.4, side: SIDE[k], turn: VIEW[k], lit: k, solid: 1, field: FULL, dots: pack(sample(parts[k]), VIEW[k]) });
     SHAPES[k].forEach((q, i) => POSE.push({ kind: 'shape', k, at: place(k, 1), open: 1, dist: [10.4, k % 2 ? 11.2 : 9.6, 10][i], side: SIDE[k], turn: VIEW[k], lit: k, solid: 0, field: [0, 0.42, 0][i], night: k % 2 === 1 && i === 1, head: k === 0, dots: k ? pack(q, [PITCH[k][i], TURN[k][i], 0]) : POSE[1].dots }));
-    if (k < 3) POSE.push({ ...POSE[POSE.length - 4] }); // each project ends as its own gear, and that gear becomes the next one
+    if (k < 3) POSE.push({ ...POSE[POSE.length - 4], pass: 1 }); // each project ends as its own gear, and that gear becomes the next one
   }
   POSE.push({ kind: 'all', k: 4, at: 0, open: 0.06, dist: 15.4, side: -1.35, turn: END, lit: -1, solid: 1, field: 0.42 });
   POSE[0].dots = POSE[1].dots;
+  const stop = POSE.flatMap((p, i) => p.pass ? [] : i); // the pose each block of copy rests on; passing gears have no copy, so they share the scroll with their neighbours
   const LAST = POSE.length - 1, whole = POSE[LAST].dots = new Float32Array(N * 4); // the last shape is the full machine, so the capsule rebuilds it
   parts.forEach((p, k) => { const f = pack(sample(p).map((q) => [q[0] + place(k, 0.06), q[1], q[2], 0]), END); for (let i = k; i < N; i += 4) whole.set(f.subarray(i * 4, i * 4 + 4), i * 4); });
 
@@ -367,12 +365,13 @@ function start() {
   const up = $('.up')[0], bar = $('.bar')[0], name = $('.name')[0], first = [0, 1, 2, 3].map((k) => POSE.findIndex((p) => p.k === k && p.kind === 'part'));
   const field = document.getElementById('field'), words = $('#words b'), copy = steps.map((q) => q.firstElementChild);
   const GHOST = new THREE.Color(0xf04a04), FAINT = new THREE.Color(0xb83200), WHITE = new THREE.Color(0xffffff), BLACK = new THREE.Color(INK);
-  let W = 0, H = 0, goal = 0, now = -1, pair = -1, px = 0, py = 0, sx = 0, sy = 0, mids = [], queued = 0;
+  let W = 0, H = 0, goal = 0, at = 0, now = -1, pair = -1, px = 0, py = 0, sx = 0, sy = 0, mids = [], queued = 0;
   const lerp = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const look = (P, k) => P.kind === 'all' ? [1, k % 2 ? HOT : WHITE, BLACK] : P.lit === k ? [1, WHITE, BLACK] : [k > P.lit ? 1 : 0, GHOST, FAINT];
   const read = () => {
     const y = scrollY + innerHeight / 2; let i = 0; while (i < mids.length - 1 && y > mids[i + 1]) i++;
-    goal = i >= mids.length - 1 ? mids.length - 1 : i + Math.min(1, Math.max(0, (y - mids[i]) / (mids[i + 1] - mids[i])));
+    const part = i >= mids.length - 1 ? 0 : Math.min(1, Math.max(0, (y - mids[i]) / (mids[i + 1] - mids[i])));
+    at = i + part; goal = lerp(stop[i], stop[i + 1] ?? LAST, part);
     const k = POSE[Math.round(goal)].k + 1; up.classList.toggle('off', goal < 0.6); name.style.opacity = goal < 0.5 ? 0 : 1;
     links.forEach((l, n) => { if (n !== k) return l.removeAttribute('aria-current'); if (!l.hasAttribute('aria-current')) { l.setAttribute('aria-current', 'true'); l.parentNode.scrollTo({ left: l.offsetLeft - 60 }); } });
     wake();
@@ -387,7 +386,7 @@ function start() {
   const wake = () => { if (!queued) queued = requestAnimationFrame(frame); };
   function frame(ms) {
     queued = 0; const still = calm.matches, time = still ? 0 : ms / 1000;
-    if (now < 0 || still) now = goal; else now += (goal - now) * 0.12;
+    if (now < 0 || still) now = goal; else now += (goal - now) * 0.15;
     sx += (px - sx) * 0.06; sy += (py - sy) * 0.06;
     const i = Math.min(POSE.length - 2, Math.floor(now)), f = still ? Math.round(now - i) : now - i, A = POSE[i], B = POSE[i + 1], e = ease(0.2, 0.85, f);
     if (pair !== i) { from.array.set(A.dots); to.array.set(B.dots); inkA.array.set(A.ink || plain); inkB.array.set(B.ink || plain); from.needsUpdate = to.needsUpdate = inkA.needsUpdate = inkB.needsUpdate = true; pair = i; }
@@ -406,7 +405,7 @@ function start() {
     field.style.background = night ? 'var(--ink)' : 'var(--hot)';
     dots.uniforms.hot.value.copy(HOT).lerp(WHITE, night ? 0 : g); dots.uniforms.base.value.copy(BLACK).lerp(WHITE, night ? g : 0);
     words.forEach((w, n) => { const at = n === 0 ? 0 : n === 5 ? LAST : first[n - 1] + 1.5, d = now - at, reach = n === 0 || n === 5 ? 0.4 : 1.6; w.style.opacity = 1 - ease(reach, reach + 0.4, Math.abs(d)); w.style.transform = `translate3d(${(-d * 7 * (n % 2 ? -1 : 1)).toFixed(2)}vw,${(-d * 3).toFixed(2)}vh,0)`; });
-    copy.forEach((c, n) => { c.style.opacity = still ? 1 : 1 - ease(small ? 0.24 : 0.36, small ? 0.4 : 0.54, Math.abs(goal - n)); if (Math.abs(goal - n) < 1) c.style.clipPath = `inset(${Math.max(-20, bar.offsetHeight - c.getBoundingClientRect().top)}px -20px -20px)`; }); // copy stops at the menu instead of sliding under it
+    copy.forEach((c, n) => { c.style.opacity = still ? 1 : 1 - ease(small ? 0.32 : 0.6, small ? 0.58 : 0.9, at - n); if (Math.abs(at - n) < 1.5) c.style.clipPath = `inset(${Math.max(-20, bar.offsetHeight - c.getBoundingClientRect().top)}px -20px -20px)`; }); // copy stops at the menu instead of sliding under it
 
     parts.forEach((p, k) => {
       const [va, sa, wa] = look(A, k), [vb, sb, wb] = look(B, k), way = k % 2 ? -1 : 1, v = solid * (out || back ? lerp(va, vb, M) : lerp(va, vb, va > vb ? ease(0.1, 0.45, f) : ease(0.4, 0.85, f)));
